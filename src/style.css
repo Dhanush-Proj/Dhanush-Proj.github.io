@@ -6,6 +6,15 @@
   --accent: #bb9af7;
 }
 
+/* Light mode overrides */
+body.light-mode {
+  --night-bg: #e8e0d0;
+  --day-bg: #c5d8f7;
+  --parchment: #ffffff;
+  --text-dark: #1a1b26;
+  --accent: #9b7ad8;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -31,6 +40,14 @@ body {
   transition: background-color 0.5s ease;
 }
 
+body.light-mode {
+  color: #1a1b26;
+}
+
+body.light-mode .bg-day {
+  background: linear-gradient(#c5d8f7, #f0f0f0);
+}
+
 /* Diagonal Background Logic[cite: 3] */
 .bg-night, .bg-day {
   position: fixed;
@@ -54,8 +71,50 @@ body {
   z-index: 1000;
 }
 
+body.light-mode .status-bar {
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.theme-toggle {
+  width: 28px;
+  height: 16px;
+  border: 2px solid #fff;
+  border-radius: 0;
+  background: #333;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.3s, border-color 0.3s;
+}
+
+.theme-toggle::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 10px;
+  height: 10px;
+  background: #fff;
+  transition: transform 0.3s, background 0.3s;
+}
+
+body.light-mode .theme-toggle {
+  background: #ccc;
+  border-color: #333;
+}
+
+body.light-mode .theme-toggle::after {
+  transform: translateX(12px);
+  background: #1a1b26;
+}
+
 .bar-section a {
   color: #fff; text-decoration: none; font-size: 12px; margin: 0 10px;
+}
+
+body.light-mode .bar-section a,
+body.light-mode .bar-section span,
+body.light-mode .bar-right i {
+  color: #1a1b26;
 }
 
 /* Parchment Styling[cite: 3] */

@@ -15,10 +15,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Time-based background
   function updateBackground() {
+    if (localStorage.getItem("theme")) return;
     const hour = new Date().getHours();
     const isDay = hour >= 6 && hour < 18;
     document.documentElement.style.setProperty('--bg-color', isDay ? 'var(--day-bg)' : 'var(--night-bg)');
     document.body.style.backgroundColor = isDay ? '#7aa2f7' : '#1a1b26';
+    if (isDay) {
+      document.body.classList.add("light-mode");
+    } else {
+      document.body.classList.remove("light-mode");
+    }
   }
   updateBackground();
   setInterval(updateBackground, 60000);
@@ -86,5 +92,26 @@ document.addEventListener("DOMContentLoaded", () => {
 const currentYearEl = document.getElementById("currentYear");
 if (currentYearEl) {
   currentYearEl.textContent = new Date().getFullYear();
+}
 
+// Theme Toggle
+const themeToggle = document.getElementById("theme-toggle");
+if (themeToggle) {
+  const savedTheme = localStorage.getItem("theme");
+  if (savedTheme === "light") {
+    document.body.classList.add("light-mode");
+  } else if (savedTheme === "dark") {
+    document.body.classList.remove("light-mode");
+  } else {
+    const hour = new Date().getHours();
+    if (hour >= 6 && hour < 18) {
+      document.body.classList.add("light-mode");
+    }
+  }
+
+  themeToggle.addEventListener("click", function () {
+    document.body.classList.toggle("light-mode");
+    const isLight = document.body.classList.contains("light-mode");
+    localStorage.setItem("theme", isLight ? "light" : "dark");
+  });
 }

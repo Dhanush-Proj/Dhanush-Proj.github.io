@@ -229,12 +229,13 @@ h1 { font-size: 2.5rem; text-shadow: 4px 4px var(--night-bg); margin-bottom: 15p
 }
 
 .contribution-canvas {
-  width: 100%;
+  width: min(100%, 860px);
   height: auto;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   border: 2px solid var(--text-dark);
   display: block;
+  margin: 0 auto;
 }
 
 /* Mobile Responsive */

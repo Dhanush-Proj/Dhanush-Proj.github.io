@@ -9,15 +9,18 @@
 
   var MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
   var DOW = ['S','M','T','W','T','F','S'];
-  var BAR_W = 18, BAR_GAP = 5, MAX_H = 100;
   var COLORS = ['#ffffff', '#d4e8ff', '#80d0ff', '#2a9aff', '#0055cc'];
-  var CAL_CELL = 18, CAL_GAP = 2;
+  var YEAR_CELL = 12, YEAR_GAP = 2;
+  var CAL_CELL = 44, CAL_GAP = 8;
 
   var grid = [], totalCount = 0;
+  var contributionByDate = {};
   var currentYear = new Date().getFullYear();
   var currentView = 'year';
   var monthKeys = [];
   var cellHitmap = [];
+  var yearHitmap = [];
+  var monthHitboxes = [];
   var hoveredDay = null;
   var repoCache = {};
   var activeMonthKey = null;
@@ -40,18 +43,49 @@
 
   loadYear(currentYear);
 
+  function normalizeContributionData(data) {
+    var byDate = {};
+    var total = 0;
+
+    if (data && Array.isArray(data.contributions)) {
+      for (var i = 0; i < data.contributions.length; i++) {
+        var item = data.contributions[i];
+        if (!item || !item.date) continue;
+        var count = Number(item.count || item.contributionCount || 0);
+        byDate[item.date] = count;
+        total += count;
+      }
+    }
+
+    if (data && data.total && typeof data.total === 'object') {
+      total = Number(data.total[currentYear] || total || 0);
+    } else if (data && data.totalContributions) {
+      total = Number(data.totalContributions || 0);
+    }
+
+    if (!total && data && data.total && typeof data.total === 'object') {
+      for (var yearKey in data.total) {
+        total += Number(data.total[yearKey] || 0);
+      }
+    }
+
+    return { byDate: byDate, total: total };
+  }
+
   function loadYear(year) {
     currentYear = year;
     var from = year + '-01-01';
     var to = year + '-12-31';
 
-    fetch('https://github-contributions-api.deno.dev/' + USERNAME + '.json?from=' + from + '&to=' + to)
+    fetch('https://github-contributions-api.jogruber.de/v4/' + USERNAME + '?from=' + from + '&to=' + to)
       .then(function (r) { return r.json(); })
       .then(function (data) {
+        var normalized = normalizeContributionData(data);
+        contributionByDate = normalized.byDate;
+        totalCount = normalized.total;
         grid = data.contributions || [];
-        totalCount = data.totalContributions || 0;
         yearLabel.textContent = year;
-        if (!grid.length || !totalCount) { renderEmpty(); return; }
+        if (!Object.keys(contributionByDate).length || !totalCount) { renderEmpty(); return; }
         currentView = 'year';
         yearSelector.style.display = '';
         monthHeader.style.display = 'none';
@@ -119,11 +153,17 @@
     var mx = pos.x, my = pos.y;
 
     if (currentView === 'year') {
-      var pad = 20;
-      for (var i = 0; i < monthKeys.length; i++) {
-        var bx = pad + i * (BAR_W + BAR_GAP);
-        if (mx >= bx && mx <= bx + BAR_W) {
-          showMonthView(monthKeys[i]);
+      for (var i = 0; i < monthHitboxes.length; i++) {
+        var hb = monthHitboxes[i];
+        if (mx >= hb.x0 && mx <= hb.x1 && my >= hb.y0 && my <= hb.y1) {
+          showMonthView(hb.monthKey);
+          return;
+        }
+      }
+      for (var j = 0; j < yearHitmap.length; j++) {
+        var c = yearHitmap[j];
+        if (mx >= c.x && mx <= c.x + YEAR_CELL && my >= c.y && my <= c.y + YEAR_CELL) {
+          showMonthView(c.dateStr.slice(0, 7));
           return;
         }
       }
@@ -134,20 +174,21 @@
     var pos = getCanvasPos(e);
     if (!pos) return;
 
-    if (currentView === 'month') {
-      for (var i = 0; i < cellHitmap.length; i++) {
-        var cell = cellHitmap[i];
-        if (pos.x >= cell.x && pos.x <= cell.x + CAL_CELL &&
-            pos.y >= cell.y && pos.y <= cell.y + CAL_CELL) {
-          hoveredDay = cell.dateStr;
-          updateTooltipContent(cell.dateStr);
-          showTooltipAt(e.clientX, e.clientY);
-          return;
-        }
+    var hitmap = currentView === 'month' ? cellHitmap : yearHitmap;
+    var size = currentView === 'month' ? CAL_CELL : YEAR_CELL;
+
+    for (var i = 0; i < hitmap.length; i++) {
+      var cell = hitmap[i];
+      if (pos.x >= cell.x && pos.x <= cell.x + size &&
+          pos.y >= cell.y && pos.y <= cell.y + size) {
+        hoveredDay = cell.dateStr;
+        updateTooltipContent(cell.dateStr);
+        showTooltipAt(e.clientX, e.clientY);
+        return;
       }
-      hideTooltip();
-      hoveredDay = null;
     }
+    hideTooltip();
+    hoveredDay = null;
   }
 
   function getCanvasPos(e) {
@@ -160,17 +201,7 @@
   }
 
   function updateTooltipContent(dateStr) {
-    var count = 0;
-    for (var c = 0; c < grid.length; c++) {
-      for (var r = 0; r < 7; r++) {
-        var day = grid[c] && grid[c][r];
-        if (day && day.date === dateStr) {
-          count = day.contributionCount || 0;
-          break;
-        }
-      }
-      if (count > 0) break;
-    }
+    var count = contributionByDate[dateStr] || 0;
 
     var parts = dateStr.split('-');
     var displayDate = MONTHS[parseInt(parts[1], 10) - 1] + ' ' + parseInt(parts[2], 10) + ', ' + parts[0];
@@ -214,28 +245,34 @@
   }
 
   function renderYear() {
-    var monthly = {};
-    for (var c = 0; c < grid.length; c++) {
-      for (var r = 0; r < 7; r++) {
-        var day = grid[c] && grid[c][r];
-        if (!day || !day.date) continue;
-        var key = day.date.slice(0, 7);
-        monthly[key] = (monthly[key] || 0) + (day.contributionCount || 0);
-      }
+    var startDate = new Date(currentYear, 0, 1);
+    var endDate   = new Date(currentYear, 11, 31);
+    var firstDow  = startDate.getDay();
+
+    var weeks = [];
+    var colOfDate = {};
+    var d = new Date(startDate);
+    var msDay = 86400000;
+    while (d <= endDate) {
+      var dow = d.getDay();
+      var doy = Math.floor((d - startDate) / msDay);
+      var wIdx = Math.floor((doy + firstDow) / 7);
+      var ds = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      if (!weeks[wIdx]) weeks[wIdx] = [];
+      weeks[wIdx][dow] = ds;
+      colOfDate[ds] = wIdx;
+      d.setDate(d.getDate() + 1);
     }
+    var numWeeks = weeks.length;
 
-    var keys = Object.keys(monthly).sort();
-    monthKeys = keys;
-    var vals = keys.map(function (k) { return monthly[k]; });
-    var maxVal = Math.max.apply(null, vals) || 1;
-
-    var pad = 20;
-    var labelH = 18;
-    var legendH = 16;
-    var baseH = MAX_H + 4;
-
-    var W = pad * 2 + keys.length * (BAR_W + BAR_GAP) - BAR_GAP;
-    var H = pad + baseH + labelH + legendH + 10;
+    var cell = YEAR_CELL, gap = YEAR_GAP, pitch = cell + gap;
+    var leftPad = 26, rightPad = 12;
+    var tagTop = 14, tagH = 17;
+    var gridTop = tagTop + tagH;
+    var gridH = 7 * pitch - gap;
+    var footPad = 8, legendH = 20;
+    var W = leftPad + numWeeks * pitch - gap + rightPad;
+    var H = tagTop + tagH + gridH + footPad + legendH;
 
     canvas.width = W;
     canvas.height = H;
@@ -245,48 +282,66 @@
     yearCanvasW = W;
     yearCanvasH = H;
 
-    var baselineY = pad + MAX_H + 2;
-
-    for (var i = 0; i < keys.length; i++) {
-      var barH = Math.round((vals[i] / maxVal) * MAX_H);
-      if (barH < 2 && vals[i] > 0) barH = 2;
-
-      var bx = pad + i * (BAR_W + BAR_GAP);
-      var by = baselineY - barH;
-
-      var steps = Math.ceil(barH / 4);
-      for (var s = 0; s < steps; s++) {
-        var sh = Math.min(4, barH - s * 4);
-        var colorIdx = Math.min(Math.floor((s / steps) * 4), 3);
-        ctx.fillStyle = COLORS[colorIdx + 1];
-        ctx.fillRect(bx, by + s * 4, BAR_W - 3, sh);
-      }
-
-      ctx.fillStyle = '#1f7aaa';
-      ctx.fillRect(bx + BAR_W - 3, by, 3, barH);
-
-      var monthNum = parseInt(keys[i].slice(5, 7), 10);
-      ctx.font = '6px "Press Start 2P", monospace';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-      ctx.fillStyle = '#8080b0';
-      ctx.fillText(MONTHS[monthNum - 1], bx + BAR_W / 2, baselineY + 4);
+    monthHitboxes = [];
+    ctx.font = '8px "Press Start 2P", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = '#8080b0';
+    for (var m = 0; m < 12; m++) {
+      var f = currentYear + '-' + String(m + 1).padStart(2, '0') + '-01';
+      var lDate = new Date(currentYear, m + 1, 0);
+      var l = currentYear + '-' + String(lDate.getMonth() + 1).padStart(2, '0') + '-' + String(lDate.getDate()).padStart(2, '0');
+      var fc = colOfDate[f], lc = colOfDate[l];
+      if (fc === undefined || lc === undefined) continue;
+      var midCol = (fc + lc) / 2;
+      var labelX = leftPad + midCol * pitch + cell / 2;
+      ctx.fillText(MONTHS[m], labelX, tagTop);
+      monthHitboxes.push({
+        monthKey: currentYear + '-' + String(m + 1).padStart(2, '0'),
+        x0: leftPad + fc * pitch - 4,
+        x1: leftPad + (lc + 1) * pitch - gap + 4,
+        y0: tagTop - 2,
+        y1: gridTop
+      });
     }
 
-    var legendY = pad + baseH + labelH + 4;
-    ctx.font = '6px "Press Start 2P", monospace';
+    var legendY = H - legendH - 2;
+    ctx.font = '7px "Press Start 2P", monospace';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     ctx.fillStyle = '#8080b0';
-    ctx.fillText('Less', pad, legendY);
+    ctx.fillText('Less', leftPad, legendY + 4);
     for (var i = 0; i < 5; i++) {
       ctx.fillStyle = COLORS[i];
-      ctx.fillRect(pad + 34 + i * 12, legendY, 8, 8);
+      ctx.fillRect(leftPad + 46 + i * 14, legendY + 2, 12, 12);
     }
     ctx.fillStyle = '#8080b0';
-    ctx.fillText('More', pad + 34 + 5 * 12 + 4, legendY);
+    ctx.fillText('More', leftPad + 46 + 5 * 14 + 4, legendY + 4);
     ctx.textAlign = 'right';
-    ctx.fillText('Total: ' + totalCount, W - pad, legendY);
+    ctx.fillText('Total: ' + totalCount, W - rightPad, legendY + 4);
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '7px "Press Start 2P", monospace';
+    ctx.fillStyle = '#b8b8d0';
+    for (var r = 0; r < 7; r++) {
+      ctx.fillText(DOW[r], 8, gridTop + r * pitch + cell / 2);
+    }
+
+    yearHitmap = [];
+    for (var wc = 0; wc < numWeeks; wc++) {
+      for (var r = 0; r < 7; r++) {
+        var ds = weeks[wc] && weeks[wc][r];
+        if (!ds) continue;
+        var count = contributionByDate[ds] || 0;
+        var level = count === 0 ? 0 : (count <= 2 ? 1 : (count <= 5 ? 2 : (count <= 10 ? 3 : 4)));
+        var px = leftPad + wc * pitch;
+        var py = gridTop + r * pitch;
+        ctx.fillStyle = COLORS[level];
+        ctx.fillRect(px, py, cell, cell);
+        yearHitmap.push({ x: px, y: py, dateStr: ds });
+      }
+    }
   }
 
   function renderMonth(monthKey) {
@@ -300,24 +355,21 @@
     var rows = Math.ceil(totalDays / 7);
 
     var dayData = {};
-    for (var c = 0; c < grid.length; c++) {
-      for (var r = 0; r < 7; r++) {
-        var day = grid[c] && grid[c][r];
-        if (!day || !day.date) continue;
-        if (day.date.slice(0, 7) === monthKey) {
-          dayData[day.date] = day.contributionCount || 0;
-        }
+    for (var dateStr in contributionByDate) {
+      if (dateStr.slice(0, 7) === monthKey) {
+        dayData[dateStr] = contributionByDate[dateStr] || 0;
       }
     }
 
     var CELL = CAL_CELL, GAP = CAL_GAP, STEP = CELL + GAP;
-    var W = yearCanvasW, H = yearCanvasH;
+    var W = yearCanvasW;
     var gridW = 7 * STEP - GAP;
-    var headerH = 14, dowH = 10;
+    var headerH = 24, dowH = 12;
     var gridH = rows * STEP;
+    var footH = 30;
+    var H = Math.max(yearCanvasH, headerH + dowH + gridH + footH);
     var padX = (W - gridW) / 2;
-    var topPad = (H - headerH - dowH - gridH - 12) / 2;
-    if (topPad < 6) topPad = 6;
+    var topPad = Math.max(8, (H - headerH - dowH - gridH - footH) / 2);
 
     canvas.width = W;
     canvas.height = H;
@@ -325,14 +377,14 @@
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, W, H);
 
-    ctx.font = '7px "Press Start 2P", monospace';
+    ctx.font = '9px "Press Start 2P", monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
     ctx.fillStyle = '#8080b0';
     ctx.fillText(MONTHS[month - 1] + ' ' + year, W / 2, topPad + headerH - 2);
 
     ctx.textBaseline = 'top';
-    ctx.font = '5px "Press Start 2P", monospace';
+    ctx.font = '7px "Press Start 2P", monospace';
     for (var d = 0; d < 7; d++) {
       ctx.fillStyle = '#8080b0';
       ctx.textAlign = 'center';
@@ -357,7 +409,7 @@
         ctx.fillRect(cx, cy, CELL, CELL);
 
         ctx.fillStyle = level > 1 ? '#ffffff' : (level === 0 ? '#8080b0' : '#383e56');
-        ctx.font = '7px "Press Start 2P", monospace';
+        ctx.font = '10px "Press Start 2P", monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(dayNum, cx + CELL / 2, cy + CELL / 2);
@@ -373,7 +425,7 @@
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     ctx.fillStyle = '#8080b0';
-    ctx.fillText('Hover for details', W / 2, topPad + headerH + dowH + rows * STEP + 6);
+    ctx.fillText('Hover for details', W / 2, topPad + headerH + dowH + rows * STEP + 8);
   }
 
   function renderEmpty() {

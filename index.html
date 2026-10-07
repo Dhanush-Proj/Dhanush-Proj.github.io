@@ -2,171 +2,251 @@
 <html lang="en">
 
 <head>
-  <title>Dhanush P Reji | Systems & Web</title>
+  <title>Dhanush P Reji | Systems &amp; Web</title>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="src/style.css">
   <link rel="icon" type="image/x-icon" href="public/images/logo.png">
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <!-- MD3: Roboto for body, Roboto Mono for code/labels -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Material Symbols Rounded for icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 
-<body class="pixel-ui">
+<body>
 
-  <!-- Hyprland Style Status Bar -->
-  <nav class="status-bar">
-    <div class="bar-section bar-left">
-      <i class="fa-solid fa-ghost"></i>
-      <a href="#about">About</a>
-      <a href="#skills">Skills</a>
-      <a href="#projects">Work</a>
+  <!-- MD3 Top App Bar -->
+  <nav class="top-app-bar">
+    <div class="app-bar-leading">
+      <span class="material-symbols-rounded app-bar-icon">code</span>
+      <span class="app-bar-title">Dhanush P Reji</span>
     </div>
-    <div class="bar-section bar-right">
-      <span id="live-clock">00:00</span>
-      <i class="fa-solid fa-wifi"></i>
-      <i class="fa-solid fa-bolt"></i>
-      <button class="theme-toggle" id="theme-toggle" title="Toggle light/dark mode"></button>
+    <div class="app-bar-actions">
+      <a href="#about" class="nav-link">About</a>
+      <a href="#skills" class="nav-link">Skills</a>
+      <a href="#projects" class="nav-link">Work</a>
+      <span id="live-clock" class="nav-clock"></span>
+      <button class="theme-toggle icon-btn" id="theme-toggle" title="Toggle light/dark mode">
+        <span class="material-symbols-rounded" id="theme-icon">dark_mode</span>
+      </button>
     </div>
   </nav>
 
-  <!-- Split Background layers -->
-  <div class="bg-night"></div>
-  <div class="bg-day"></div>
+  <!-- Background surfaces -->
+  <div class="bg-surface"></div>
 
   <main class="viewport">
+
+    <!-- Hero / Banner -->
     <header id="home" class="hero">
-      <h1 id="name"></h1>
-      <p class="sub-label">GEEK</p>
+      <div class="hero-content">
+        <p class="hero-eyebrow label-large">Hello, I'm</p>
+        <h1 class="display-large" id="name"></h1>
+        <p class="hero-tagline title-medium">Systems &amp; Web Developer</p>
+        <div class="hero-actions">
+          <a href="#projects" class="md-btn filled-btn">View Work</a>
+          <a href="#contact" class="md-btn tonal-btn">Contact Me</a>
+        </div>
+      </div>
     </header>
 
+    <!-- About -->
     <section id="about" class="content-section">
-      <div class="parchment-card">
-        <h2>[ 01_PROFILE ]</h2>
-        <p>Software developer focused on systems programming and web development. I build low-level systems in C, C++,
-          and Rust, and high-level backends in Go and Python. </p>
+      <div class="md-card surface-container">
+        <p class="label-large section-eyebrow">01 — Profile</p>
+        <h2 class="headline-medium">About Me</h2>
+        <p class="body-large">Software developer focused on systems programming and web development. I build
+          low-level systems in C, C++, and Rust, and high-level backends in Go and Python.</p>
       </div>
     </section>
 
+    <!-- Quote -->
     <section class="content-section">
-      <div class="parchment-card">
-        <h2>[ Quote ]</h2>
-        <h2>"When hope starts to feel like a delusion, it actually loses its power. It stops being a comfort and starts
-          feeling like an insult to our intelligence."</h2>
-          <p>- Dhanush P Reji</p>
+      <div class="md-card surface-container-high quote-card">
+        <span class="material-symbols-rounded quote-icon">format_quote</span>
+        <blockquote class="title-medium">"When hope starts to feel like a delusion, it actually loses its power.
+          It stops being a comfort and starts feeling like an insult to our intelligence."</blockquote>
+        <p class="label-large quote-author">— Dhanush P Reji</p>
       </div>
     </section>
 
+    <!-- Skills -->
     <section id="skills" class="content-section">
-      <div class="parchment-card">
-        <h2>[ 02_STATS ]</h2>
+      <div class="md-card surface-container">
+        <p class="label-large section-eyebrow">02 — Skills</p>
+        <h2 class="headline-medium">Tech Stack</h2>
         <div class="skills-grid">
-          <span>C/C++</span><span>Rust</span><span>Go</span><span>Python</span>
-          <span>Linux</span><span>Django</span><span>Vim</span><span>Git</span>
+          <span class="skill-chip">C/C++</span>
+          <span class="skill-chip">Rust</span>
+          <span class="skill-chip">Go</span>
+          <span class="skill-chip">Python</span>
+          <span class="skill-chip">Linux</span>
+          <span class="skill-chip">Django</span>
+          <span class="skill-chip">Vim</span>
+          <span class="skill-chip">Git</span>
         </div>
       </div>
     </section>
 
+    <!-- Projects -->
     <section id="projects" class="content-section">
-      <h2 class="section-title">ACTIVE_QUESTS</h2>
-      <div class="projects-container parchment-card project-box featured">
+      <p class="label-large section-eyebrow">03 — Work</p>
+      <h2 class="headline-medium section-title">Projects</h2>
 
-        <div class="parchment-card project-box">
+      <div class="projects-container">
+
+        <div class="md-card project-card">
           <img class="project-image" src="public/images/simplekernel.png" alt="Simple Kernel">
-          <h3>Simple Kernel</h3>
-          <p>Minimal kernel in C/Assembly</p>
-          <a class="quest-btn" href="https://github.com/Dhanush-Projectile/OS_1.git" target="_blank">EXECUTE</a>
+          <div class="project-card-content">
+            <h3 class="title-large">Simple Kernel</h3>
+            <p class="body-medium">Minimal kernel in C/Assembly</p>
+            <a class="md-btn tonal-btn project-btn" href="https://github.com/Dhanush-Projectile/OS_1.git" target="_blank">
+              <span class="material-symbols-rounded">open_in_new</span> View Project
+            </a>
+          </div>
         </div>
 
-        <div class="parchment-card project-box">
+        <div class="md-card project-card">
           <img class="project-image" src="public/images/gramtext.png" alt="GRAM Editor">
-          <h3>GRAM Editor</h3>
-          <p>Terminal text editor in C</p>
-          <a class="quest-btn" href="https://github.com/Dhanush-Projectile/GRAM_text_editor.git"
-            target="_blank">EXECUTE</a>
+          <div class="project-card-content">
+            <h3 class="title-large">GRAM Editor</h3>
+            <p class="body-medium">Terminal text editor in C</p>
+            <a class="md-btn tonal-btn project-btn" href="https://github.com/Dhanush-Projectile/GRAM_text_editor.git" target="_blank">
+              <span class="material-symbols-rounded">open_in_new</span> View Project
+            </a>
+          </div>
         </div>
 
-        <div class="parchment-card project-box">
+        <div class="md-card project-card">
           <img class="project-image" src="public/images/browser.png" alt="Savanna Browser">
-          <h3>Savanna Browser</h3>
-          <p>Rust-based WebKit project</p>
-          <a class="quest-btn" href="https://github.com/Dhanush-Projectile/Savanna-Browser.git"
-            target="_blank">EXECUTE</a>
+          <div class="project-card-content">
+            <h3 class="title-large">Savanna Browser</h3>
+            <p class="body-medium">Rust-based WebKit project</p>
+            <a class="md-btn tonal-btn project-btn" href="https://github.com/Dhanush-Projectile/Savanna-Browser.git" target="_blank">
+              <span class="material-symbols-rounded">open_in_new</span> View Project
+            </a>
+          </div>
         </div>
-        <div class="parchment-card project-box">
+
+        <div class="md-card project-card">
           <img class="project-image" src="public/images/tetrisclone.png" alt="Tetris">
-          <h3>Tetris</h3>
-          <p>Game built with Raylib in C</p>
-          <a class="quest-btn" href="https://github.com/Dhanush-Projectile/Tetris_Using_Raylib-.git"
-            target="_blank">EXECUTE</a>
+          <div class="project-card-content">
+            <h3 class="title-large">Tetris</h3>
+            <p class="body-medium">Game built with Raylib in C</p>
+            <a class="md-btn tonal-btn project-btn" href="https://github.com/Dhanush-Projectile/Tetris_Using_Raylib-.git" target="_blank">
+              <span class="material-symbols-rounded">open_in_new</span> View Project
+            </a>
+          </div>
         </div>
-        <div class="parchment-card project-box">
+
+        <div class="md-card project-card">
           <img class="project-image" src="public/images/memoir.png" alt="Memoir">
-          <h3>Memoir</h3>
-          <p>Personal journaling app</p>
-          <a class="quest-btn" href="https://github.com/Dhanush-Projectile/Memoir.git" target="_blank">EXECUTE</a>
+          <div class="project-card-content">
+            <h3 class="title-large">Memoir</h3>
+            <p class="body-medium">Personal journaling app</p>
+            <a class="md-btn tonal-btn project-btn" href="https://github.com/Dhanush-Projectile/Memoir.git" target="_blank">
+              <span class="material-symbols-rounded">open_in_new</span> View Project
+            </a>
+          </div>
         </div>
-        <div class="parchment-card project-box">
+
+        <div class="md-card project-card">
           <img class="project-image" src="public/images/project.png" alt="Natures Basket">
-          <h3>Natures Basket</h3>
-          <p>Local produce marketplace</p>
-          <a class="quest-btn" href="https://github.com/Dhanush-Projectile/Natures_Basket.git"
-            target="_blank">EXECUTE</a>
+          <div class="project-card-content">
+            <h3 class="title-large">Natures Basket</h3>
+            <p class="body-medium">Local produce marketplace</p>
+            <a class="md-btn tonal-btn project-btn" href="https://github.com/Dhanush-Projectile/Natures_Basket.git" target="_blank">
+              <span class="material-symbols-rounded">open_in_new</span> View Project
+            </a>
+          </div>
         </div>
-        <div class="parchment-card project-box">
+
+        <div class="md-card project-card">
           <img class="project-image" src="public/images/dgm.png" alt="Digital Market Management System">
-          <h3>Digital Market Management System</h3>
-          <p>A web-based system for managing digital markets</p>
-          <a class="quest-btn" href="https://github.com/Dhanush-Projectile/Digital-Market-Management-System.git"
-            target="_blank">EXECUTE</a>
+          <div class="project-card-content">
+            <h3 class="title-large">Digital Market Management</h3>
+            <p class="body-medium">Web-based system for managing digital markets</p>
+            <a class="md-btn tonal-btn project-btn" href="https://github.com/Dhanush-Projectile/Digital-Market-Management-System.git" target="_blank">
+              <span class="material-symbols-rounded">open_in_new</span> View Project
+            </a>
+          </div>
         </div>
-        <div class="parchment-card project-box">
+
+        <div class="md-card project-card">
           <img class="project-image" src="public/images/rmgba.png" alt="RMGBA">
-          <h3>RMGBA</h3>
-          <p>A WIP Emulator for GBA , GBC, GB</p>
-          <a class="quest-btn" href="https://github.com/Dhanush-Projectile/RMGBA.git"
-            target="_blank">EXECUTE</a>
+          <div class="project-card-content">
+            <h3 class="title-large">RMGBA</h3>
+            <p class="body-medium">WIP emulator for GBA, GBC, GB</p>
+            <a class="md-btn tonal-btn project-btn" href="https://github.com/Dhanush-Projectile/RMGBA.git" target="_blank">
+              <span class="material-symbols-rounded">open_in_new</span> View Project
+            </a>
+          </div>
         </div>
-      </div>
+
       </div>
 
-      <div class="parchment-card heatmap-card">
-        <h2>[ CONTRIBUTION_MAP ]</h2>
+      <!-- Contribution Heatmap -->
+      <div class="md-card surface-container heatmap-card">
+        <p class="label-large section-eyebrow">Contributions</p>
+        <h2 class="headline-medium">Activity Map</h2>
         <div class="year-selector" id="year-selector">
-          <button class="year-btn" id="year-prev">&lt;</button>
-          <span class="year-label" id="year-label">----</span>
-          <button class="year-btn" id="year-next">&gt;</button>
+          <button class="md-btn icon-btn year-btn" id="year-prev">
+            <span class="material-symbols-rounded">chevron_left</span>
+          </button>
+          <span class="year-label title-large" id="year-label">----</span>
+          <button class="md-btn icon-btn year-btn" id="year-next">
+            <span class="material-symbols-rounded">chevron_right</span>
+          </button>
         </div>
         <div class="month-header" id="month-header" style="display:none">
-          <button class="year-btn" id="month-back">&lt; BACK</button>
-          <span class="year-label" id="month-label"></span>
+          <button class="md-btn tonal-btn year-btn" id="month-back">
+            <span class="material-symbols-rounded">arrow_back</span> Back
+          </button>
+          <span class="year-label title-large" id="month-label"></span>
         </div>
         <canvas id="contribution-canvas" class="contribution-canvas"></canvas>
       </div>
     </section>
 
+    <!-- Contact -->
     <section id="contact" class="content-section">
-      <div class="parchment-card social-bar">
-        <a href="mailto:dhanushpreji5@gmail.com"><i class="fa-solid fa-envelope"></i></a>
-        <a href="https://github.com/Dhanush-Projectile" target="_blank"><i class="fa-brands fa-github"></i></a>
-        <a href="https://www.linkedin.com/in/dhanush-p-reji-049300308/" target="_blank"><i
-            class="fa-brands fa-linkedin"></i></a>
+      <div class="md-card surface-container social-bar">
+        <p class="label-large section-eyebrow" style="text-align:center">Get In Touch</p>
+        <h2 class="headline-medium" style="text-align:center; margin-bottom: 32px;">Contact</h2>
+        <div class="social-links">
+          <a href="mailto:dhanushpreji5@gmail.com" class="social-link icon-btn" title="Email">
+            <i class="fa-solid fa-envelope"></i>
+          </a>
+          <a href="https://github.com/Dhanush-Projectile" target="_blank" class="social-link icon-btn" title="GitHub">
+            <i class="fa-brands fa-github"></i>
+          </a>
+          <a href="https://www.linkedin.com/in/dhanush-p-reji-049300308/" target="_blank" class="social-link icon-btn" title="LinkedIn">
+            <i class="fa-brands fa-linkedin"></i>
+          </a>
+          <a href="https://codeberg.org/Dhanush-Projectile" target="_blank" class="social-link icon-btn" title="Codeberg">
+            <img src="https://codeberg.org/assets/img/svg/cb-logo-mono.svg" alt="Codeberg" style="width: 20px; height: 20px;">
+          </a>
+        </div>
       </div>
     </section>
   </main>
 
+  <!-- Image Preview Modal -->
   <div id="imgModal" class="img-modal" onclick="closeImage()">
-    <img id="modalImg" src="" alt="Preview" />
+    <div class="modal-surface">
+      <img id="modalImg" src="" alt="Preview" />
+    </div>
   </div>
 
-  <footer style=" bottom: 0; width: 100%; text-align: center;">
-    <div class="bar-section bar-left" style="display: inline-block; float: none;">
-      <span>&copy; <span id="currentYear"></span> Dhanush P Reji</span>
-    </div>
-    <div class="bar-section" style="display: inline-block; float: none;">
-      <span>Made with <i class="fa-solid fa-heart-broken"></i></span>
-    </div>
+  <!-- Footer -->
+  <footer class="footer">
+    <span class="body-small">&copy; <span id="currentYear"></span> Dhanush P Reji</span>
+    <span class="body-small">Made with <i class="fa-solid fa-heart"></i></span>
   </footer>
-  <div id="tooltip" class="tooltip" style="display:none"></div>
+
+  <div id="tooltip" class="md-tooltip" style="display:none"></div>
+
   <script src="src/main.js"></script>
   <script src="src/contribution-map.js"></script>
 </body>

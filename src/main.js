@@ -2,7 +2,8 @@ const nameText = "Dhanush P Reji";
 let i = 0;
 
 document.addEventListener("DOMContentLoaded", () => {
-  // Typing animation for Hero
+
+  // ── Typing animation for Hero ────────────────────────────────
   const nameEl = document.getElementById("name");
   function typeName() {
     if (i < nameText.length) {
@@ -13,105 +14,100 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   typeName();
 
-  // Time-based background
-  function updateBackground() {
-    if (localStorage.getItem("theme")) return;
-    const hour = new Date().getHours();
-    const isDay = hour >= 6 && hour < 18;
-    document.documentElement.style.setProperty('--bg-color', isDay ? 'var(--day-bg)' : 'var(--night-bg)');
-    document.body.style.backgroundColor = isDay ? '#7aa2f7' : '#1a1b26';
-    if (isDay) {
-      document.body.classList.add("light-mode");
-    } else {
-      document.body.classList.remove("light-mode");
+  // ── Theme toggle (dark / light) ──────────────────────────────
+  const themeToggle = document.getElementById("theme-toggle");
+  const themeIcon   = document.getElementById("theme-icon");
+
+  function applyTheme(dark) {
+    document.body.classList.toggle("dark-mode", dark);
+    if (themeIcon) {
+      themeIcon.textContent = dark ? "light_mode" : "dark_mode";
     }
   }
-  updateBackground();
-  setInterval(updateBackground, 60000);
 
-  // Status Bar Live Clock
+  // Determine initial theme: saved preference → OS preference → time
+  function getInitialDark() {
+    const saved = localStorage.getItem("theme");
+    if (saved === "dark")  return true;
+    if (saved === "light") return false;
+    // OS colour scheme preference
+    if (window.matchMedia) {
+      if (window.matchMedia("(prefers-color-scheme: dark)").matches)  return true;
+      if (window.matchMedia("(prefers-color-scheme: light)").matches) return false;
+    }
+    // Fall back to time-of-day
+    const hour = new Date().getHours();
+    return hour < 6 || hour >= 18;
+  }
+
+  applyTheme(getInitialDark());
+
+  if (themeToggle) {
+    themeToggle.addEventListener("click", () => {
+      const isDark = !document.body.classList.contains("dark-mode");
+      applyTheme(isDark);
+      localStorage.setItem("theme", isDark ? "dark" : "light");
+    });
+  }
+
+  // ── Live clock ───────────────────────────────────────────────
   const clockEl = document.getElementById("live-clock");
   function updateClock() {
-    const now = new Date();
-    clockEl.textContent = now.getHours().toString().padStart(2, '0') + ":" + 
-                          now.getMinutes().toString().padStart(2, '0');
+    const now  = new Date();
+    const hh   = now.getHours().toString().padStart(2, "0");
+    const mm   = now.getMinutes().toString().padStart(2, "0");
+    if (clockEl) clockEl.textContent = `${hh}:${mm}`;
   }
-  setInterval(updateClock, 1000);
   updateClock();
+  setInterval(updateClock, 1000);
 
-  // Project Image Modal Logic[cite: 2]
-  const modal = document.getElementById("imgModal");
+  // ── Top App Bar — raised on scroll ───────────────────────────
+  const appBar = document.querySelector(".top-app-bar");
+  if (appBar) {
+    const onScroll = () => {
+      appBar.classList.toggle("scrolled", window.scrollY > 8);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+
+  // ── Project image modal ──────────────────────────────────────
+  const modal    = document.getElementById("imgModal");
   const modalImg = document.getElementById("modalImg");
 
   document.querySelectorAll(".project-image").forEach(img => {
     img.addEventListener("click", (e) => {
-      modalImg.src = e.target.src;
-      modal.style.display = "flex";
+      if (modalImg) modalImg.src = e.target.src;
+      if (modal)    modal.style.display = "flex";
     });
   });
-});
 
-function closeImage() {
-  document.getElementById("imgModal").style.display = "none";
-}
-document.addEventListener("DOMContentLoaded", () => {
-  // ... your existing name typing and clock logic[cite: 2] ...
-
-  // Scroll Reveal Logic
-  const revealCallback = (entries, observer) => {
+  // ── Scroll reveal (staggered) ────────────────────────────────
+  const revealObserver = new IntersectionObserver((entries, observer) => {
     entries.forEach((entry, index) => {
       if (entry.isIntersecting) {
-        // Add a slight delay for each card to create a staggered effect
         setTimeout(() => {
           entry.target.classList.add("active");
-        }, index * 100); 
+        }, index * 80);
         observer.unobserve(entry.target);
       }
     });
-  };
+  }, { threshold: 0.1 });
 
-  const revealObserver = new IntersectionObserver(revealCallback, {
-    threshold: 0.15
-  });
-
-  // Apply to all cards and sections
-  document.querySelectorAll(".parchment-card, .content-section").forEach(el => {
+  document.querySelectorAll(".md-card, .content-section").forEach(el => {
     el.classList.add("reveal");
     revealObserver.observe(el);
   });
 
-  // Add a "Wiggle" effect on first hover to suggest interactivity
-  document.querySelectorAll('.project-box').forEach(card => {
-    card.addEventListener('mouseenter', () => {
-      card.style.animation = 'none'; // Reset any floating animations
-    }, { once: true });
-  });
+  // ── Footer year ──────────────────────────────────────────────
+  const currentYearEl = document.getElementById("currentYear");
+  if (currentYearEl) {
+    currentYearEl.textContent = new Date().getFullYear();
+  }
 
 });
 
-const currentYearEl = document.getElementById("currentYear");
-if (currentYearEl) {
-  currentYearEl.textContent = new Date().getFullYear();
-}
-
-// Theme Toggle
-const themeToggle = document.getElementById("theme-toggle");
-if (themeToggle) {
-  const savedTheme = localStorage.getItem("theme");
-  if (savedTheme === "light") {
-    document.body.classList.add("light-mode");
-  } else if (savedTheme === "dark") {
-    document.body.classList.remove("light-mode");
-  } else {
-    const hour = new Date().getHours();
-    if (hour >= 6 && hour < 18) {
-      document.body.classList.add("light-mode");
-    }
-  }
-
-  themeToggle.addEventListener("click", function () {
-    document.body.classList.toggle("light-mode");
-    const isLight = document.body.classList.contains("light-mode");
-    localStorage.setItem("theme", isLight ? "light" : "dark");
-  });
+// ── Modal close (global, called from onclick) ────────────────
+function closeImage() {
+  const modal = document.getElementById("imgModal");
+  if (modal) modal.style.display = "none";
 }

@@ -45,6 +45,8 @@
   var monthHitboxes  = [];       /* [{x0,x1,y0,y1,monthKey}] desktop month labels */
   var hoveredDay     = null;
   var touchTip       = false;
+  var isLoading      = false;
+  var loadSeq        = 0;
 
   /* ────────────────────────────────────────────────────────────
      EVENTS
@@ -72,6 +74,12 @@
     window.addEventListener('resize', debounce(function () { redraw(); }, 60));
   }
 
+  /* Redraw when light/dark theme class changes on body */
+  if (window.MutationObserver) {
+    new MutationObserver(function () { redraw(); })
+      .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
+
   loadYear(currentYear);
 
   /* ────────────────────────────────────────────────────────────
@@ -80,14 +88,16 @@
   function loadYear(year) {
     currentYear = year;
     yearLabel.textContent = year;
+    isLoading = true;
+    var seq = ++loadSeq;
     renderLoading();
 
-    var from = year + '-01-01';
-    var to   = year + '-12-31';
     fetch('https://github-contributions-api.jogruber.de/v4/' + USERNAME +
-          '?from=' + from + '&to=' + to)
-      .then(function (r) { return r.json(); })
+          '?y=' + year)
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (data) {
+        if (seq !== loadSeq) return;
+        isLoading = false;
         var n = parseData(data);
         byDate     = n.byDate;
         totalCount = n.total;
@@ -99,22 +109,28 @@
         if (!Object.keys(byDate).length) { renderEmpty(); return; }
         renderYear();
       })
-      .catch(function () { renderError(); });
+      .catch(function () {
+        if (seq !== loadSeq) return;
+        isLoading = false;
+        renderError();
+      });
   }
 
   function parseData(data) {
     var bd = {}, total = 0;
+    var prefix = currentYear + '-';
     if (data && Array.isArray(data.contributions)) {
       data.contributions.forEach(function (item) {
-        if (!item || !item.date) return;
+        if (!item || !item.date || item.date.slice(0, 5) !== prefix) return;
         var c = Number(item.count || item.contributionCount || 0);
         bd[item.date] = c;
         total += c;
       });
     }
     if (data && data.total && typeof data.total === 'object') {
-      var y = Number(data.total[currentYear]);
-      if (y) total = y;
+      if (Object.prototype.hasOwnProperty.call(data.total, currentYear)) {
+        total = Number(data.total[currentYear]) || 0;
+      }
     } else if (data && data.totalContributions) {
       total = Number(data.totalContributions);
     }
@@ -167,8 +183,13 @@
   }
 
   function redraw() {
-    if (currentView === 'year')      renderYear();
-    else if (currentView === 'month') renderMonth(activeMonth);
+    if (isLoading) return;
+    if (currentView === 'year') {
+      if (!Object.keys(byDate).length) return;
+      renderYear();
+    } else if (currentView === 'month') {
+      renderMonth(activeMonth);
+    }
   }
 
   /* ────────────────────────────────────────────────────────────
@@ -281,7 +302,7 @@
       ctx.fillText(MONTHS_SHORT[m], lx, TAG_TOP);
       monthHitboxes.push({ monthKey: currentYear + '-' + p2(m + 1),
         x0: DOW_PAD + fc * pitch, x1: DOW_PAD + (lc + 1) * pitch,
-        y0: TAG_TOP, y1: GRID_TOP + GRID_H });
+        y0: TAG_TOP, y1: GRID_TOP });
     }
 
     /* DOW labels — only M W F to save space */

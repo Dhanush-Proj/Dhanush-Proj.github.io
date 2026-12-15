@@ -4,7 +4,7 @@
   /* ────────────────────────────────────────────────────────────
      CONFIG
   ──────────────────────────────────────────────────────────── */
-  var USERNAME = 'Dhanush-Projectile';
+  var USERNAME = 'Dhanush-Proj';
 
   /* MD3 tonal palette — level 0..4 */
   var PALETTE_LIGHT = ['#E6E0E9', '#CDB4FF', '#9B72EF', '#6750A4', '#3B1F7C'];
